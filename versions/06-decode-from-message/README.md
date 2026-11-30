@@ -10,4 +10,4 @@ Built on: `05-microprice-without-divider`. Results: `results/06-decode-from-mess
 - (`versions/experiments/06a-copy-only-message-bytes` tried the smaller change of copying only `size` bytes; it was slower.)
 
 ## Effect
-Market data 280 → 186 cycles, execution reports 217 → 124 (sweep). At 26.76 MHz: market data **6.95 µs** (was 10.3), execution reports 4.63 µs.
+Average cycles per market data message 280 → 186, per execution report 217 → 124 (sweep scenario). At 26.76 MHz, the average market data message takes **6.95 µs** (was 10.3 µs), and an execution report 4.63 µs.

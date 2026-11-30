@@ -9,4 +9,4 @@ The memory bus is 64 bits wide, but every read fetched one byte. No decoder read
 - `design/top.cpp`: reads `message` as seven `uint64_t` words (the testbench places it 64-byte aligned; the word type is declared `may_alias`), keeps them in registers, and the decoders pick each field out by its byte offset.
 
 ## Effect
-Market data 172 → 152 cycles (sweep). At 27.60 MHz: **5.51 µs**.
+Average cycles per market data message 172 → 152 (sweep scenario). At 27.60 MHz, that is **5.51 µs** per message.

@@ -10,4 +10,4 @@ Sending an order built a new `Packet` (its `data{}` zero-fills all 64 bytes), wr
 - `design/sim/runtime/simulator.h`: `OrderEntrySession` encodes straight into the next free slot of `sent[]`. Nothing reads a packet past its size, so leftover bytes from an earlier, longer order are harmless.
 
 ## Effect
-Fewer cycles on events that send orders: market data worst case 484 → 414, mean 186 → 172 (sweep). ~8,600 fewer logic cells.
+Fewer cycles on events that send orders. Cycles per market data message: slowest 484 → 414, average 186 → 172 (sweep scenario). ~8,600 fewer logic cells.

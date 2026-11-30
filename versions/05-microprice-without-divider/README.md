@@ -12,4 +12,4 @@ The microprice `(bid x ask_size + ask x bid_size) / (bid_size + ask_size)` neede
 - Checked against the original formula on 20 million random books: no mismatches.
 
 ## Effect
-**154 → 35 multipliers (22%)**, logic 40%. **First version that fits and routes**: 27.08 MHz (36.93 ns). Market data 280 cycles = **10.3 µs**.
+**154 → 35 multipliers (22%)**, logic 40%. **First version that fits and routes**: 27.08 MHz (36.93 ns). A market data message takes 280 cycles on average = **10.3 µs**.

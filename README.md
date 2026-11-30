@@ -16,6 +16,31 @@ parts:
 Every change must leave the orders exactly as they were, so `make verify`
 (the C++) and `make verify-rtl` (the generated Verilog) must both still pass.
 
+## What "latency" means here
+
+The chip handles one **event** at a time. There are three kinds:
+
+- a **market data message**: an update from the exchange's public feed,
+  such as a new order added to the book or a trade;
+- an **execution report**: the exchange's reply about one of our own orders
+  (accepted, filled, canceled, ...);
+- a **timer tick**: a periodic event that feeds in the credit from the
+  software.
+
+For each event, the chip reads the message, updates its state, and writes out
+any orders it decides to send. The **message-processing latency** is how long
+that takes, from start to done:
+
+> **latency = clock cycles taken x length of one clock cycle (the clock period)**
+
+The assignment's hot path is **market data messages and execution reports**.
+`make verify-rtl` counts the cycles for every event in a scenario, and for
+each kind it reports:
+
+- **average**: the mean over all events of that kind;
+- **slowest**: the worst single event. That is usually one where the chip
+  also sends orders, so it has more to write out.
+
 ## Results at a glance
 
 | | Starting design (`versions/00`) | Final design (`versions/09`, top-level `design/`) |
@@ -23,11 +48,11 @@ Every change must leave the orders exactly as they were, so `make verify`
 | Fits on the chip? | **No**: needs 313 of 156 multipliers | **Yes**: 36 of 156 multipliers |
 | Logic cells (LUTs) | 72,057 (86%) | 27,908 (33%) |
 | Block RAM | 122 of 208 | 100 of 208 |
-| Market data message, mean / worst | ~1,063 / 1,245 cycles (no clock: doesn't fit) | 134 / 304 cycles = **4.79 µs / 10.9 µs** |
-| Execution report, mean | ~1,029 cycles | 102 cycles = **3.65 µs** |
-| Clock | n/a | 27.97 MHz (35.75 ns) |
+| Clock | n/a (doesn't fit) | 27.97 MHz, so one cycle = 35.75 ns |
+| **Time to process one market data message**: average / slowest | 1,063 / 1,245 cycles (no time in µs: doesn't fit) | 134 / 304 cycles = **4.79 µs / 10.9 µs** |
+| **Time to process one execution report**: average | 1,029 cycles | 102 cycles = **3.65 µs** |
 
-(These are cycle counts from the `sweep` scenario. How they were measured is
+(Cycle counts are from the `sweep` scenario. How they were measured is
 explained [below](#how-the-numbers-were-measured).)
 
 ## Repository layout
@@ -73,7 +98,12 @@ previous folder, for example
 **Part 2: cutting latency (04 → 09).** The main cost was moving bytes over
 the memory bus, one byte per access.
 
-| # | Version | Change | Market data cycles, mean / worst | Exec report cycles, mean | Clock | **Market data latency, mean / worst** |
+Columns: cycles to process one **market data message** (average / slowest),
+cycles to process one **execution report** (average), the clock speed from
+place and route, and the resulting **time per market data message**
+(average / slowest).
+
+| # | Version | Change | Market data: cycles (avg / slowest) | Execution report: cycles (avg) | Clock | **Market data: time (avg / slowest)** |
 |---|---|---|---|---|---|---|
 | 03 | (for comparison) | | 1,024 / 1,173 | 991 | doesn't route | – |
 | 04 | [write-only-sent-orders](versions/04-write-only-sent-orders) | Write only the sent orders' bytes (was 256 writes per event) | 282 / 580 | 219 | doesn't route | – |
@@ -87,6 +117,9 @@ Latency = cycles x clock period. For example, 09: 134 cycles x 35.75 ns =
 4.79 µs.
 
 ## Experiments that were not adopted
+
+"Result" gives the market data cycles (average / slowest), the clock, and
+the average time per market data message.
 
 | Experiment | What was tried | Result | Why not adopted |
 |---|---|---|---|
@@ -109,7 +142,7 @@ The final design therefore uses Bambu's default options.
 ## How the numbers were measured
 
 - **Cycles:** from `make verify-rtl`, which simulates the generated Verilog
-  and reports the mean and worst-case cycles per event kind, per scenario.
+  and reports the average (mean) and slowest (worst-case) cycles for each kind of event, per scenario.
   The tables use the `sweep` scenario, the one scenario with numbers for
   every version. The full logs, with all 7 scenarios, are in
   `results/<version>/verify-rtl.txt`. Every version passed all 7 scenarios

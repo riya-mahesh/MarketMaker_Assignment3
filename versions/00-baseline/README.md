@@ -11,4 +11,4 @@ Assignment 1's market maker, ported to C++14 only as far as Bambu needs. Nothing
 - `top.cpp` copies all 64 message bytes in, and all 4 x 64 order bytes out, one byte per memory access, on every event.
 
 ## Effect
-Does not fit: needs **313 of 156 multipliers**, 86% of the logic cells, 58% of the block RAM. About 1,060 cycles per market data message.
+Does not fit: needs **313 of 156 multipliers**, 86% of the logic cells, 58% of the block RAM. A market data message takes about 1,060 cycles on average to process.

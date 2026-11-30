@@ -10,4 +10,4 @@ Each order (13, 25 or 29 bytes) was written one byte per bus access.
 - Identical to `design/` and `software/` at the top of the repository.
 
 ## Effect
-Market data 152 → 134 cycles, worst case 400 → 304 (sweep). At 27.97 MHz (35.75 ns): market data **4.79 µs** (worst 10.9 µs), execution reports **3.65 µs**. 36 multipliers, 33% of the logic cells.
+Cycles per market data message: average 152 → 134, slowest 400 → 304 (sweep scenario). At 27.97 MHz (35.75 ns per cycle), a market data message takes **4.79 µs** on average (10.9 µs for the slowest), and an execution report **3.65 µs**. 36 multipliers, 33% of the logic cells.
