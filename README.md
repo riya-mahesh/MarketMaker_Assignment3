@@ -6,7 +6,7 @@ built for a Lattice ECP5 (LFE5U-85F) FPGA.
 
 The assignment starts from code that works but was never optimized for
 hardware. It needs about twice as many multipliers as the chip has, and it
-takes about 1,000 clock cycles per market data message. The task has two
+takes 1,063 clock cycles on average per market data message (sweep scenario). The task has two
 parts:
 
 1. make the design **fit** on the chip;
