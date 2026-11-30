@@ -1,0 +1,51 @@
+make verify-rtl and make timing on the Linux build server (excerpt of the terminal output; the log files were not kept).
+
+PASS basic
+PASS empty_side
+PASS gap
+PASS loss
+PASS position
+PASS quiet
+PASS sweep
+PASS basic
+       first event (includes start-up): 36846 cycles
+       market data: 27 events, mean 1038 cycles, max 1204 cycles
+       execution report: 16 events, mean 1026 cycles, max 1117 cycles
+       timer: 10 events, mean 907 cycles, max 908 cycles
+PASS empty_side
+       first event (includes start-up): 36846 cycles
+       market data: 15 events, mean 1024 cycles, max 1206 cycles
+       execution report: 6 events, mean 982 cycles, max 1011 cycles
+       timer: 20 events, mean 907 cycles, max 908 cycles
+PASS gap
+       first event (includes start-up): 36846 cycles
+       market data: 11 events, mean 1004 cycles, max 1188 cycles
+       execution report: 4 events, mean 967 cycles, max 1011 cycles
+       timer: 20 events, mean 907 cycles, max 908 cycles
+PASS loss
+       first event (includes start-up): 36846 cycles
+       market data: 51 events, mean 1006 cycles, max 1194 cycles
+       execution report: 26 events, mean 1017 cycles, max 1115 cycles
+       timer: 40 events, mean 908 cycles, max 992 cycles
+PASS position
+       first event (includes start-up): 36846 cycles
+       market data: 50 events, mean 1049 cycles, max 1212 cycles
+       execution report: 36 events, mean 1007 cycles, max 1086 cycles
+       timer: 30 events, mean 907 cycles, max 908 cycles
+PASS quiet
+       first event (includes start-up): 36846 cycles
+       market data: 25 events, mean 1008 cycles, max 1188 cycles
+       execution report: 2 events, mean 1009 cycles, max 1011 cycles
+       timer: 20 events, mean 907 cycles, max 908 cycles
+PASS sweep
+       first event (includes start-up): 36846 cycles
+       market data: 25 events, mean 1038 cycles, max 1210 cycles
+       execution report: 13 events, mean 1001 cycles, max 1063 cycles
+       timer: 20 events, mean 907 cycles, max 908 cycles
+Timing: ECP5 LFE5U-85F, speed grade 6
+  The design does not fit the chip; place and route failed:
+    ERROR: Unable to place cell '_market_maker_top_i0.Datapath_i.reg_245.in1_TRELLIS_FF_Q_11_DI_CCU2C_S1_B0_CCU2C_S0_A0_MULT18X18D_P30', no BELs remaining to implement cell type 'MULT18X18D'
+  logic cells (LUTs)   49509 of 83640 (59%)
+  flip-flops           22535 of 83640 (26%)
+  block RAMs           108 of 208 (51%)
+  multipliers          212 of 156 (135%)

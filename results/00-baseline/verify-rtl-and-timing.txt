@@ -1,0 +1,44 @@
+make verify-rtl and make timing on the Linux build server (excerpt of the terminal output; the log files were not kept).
+
+PASS basic
+       first event (includes start-up): 36848 cycles
+       market data: 27 events, mean 1065 cycles, max 1239 cycles
+       execution report: 16 events, mean 1055 cycles, max 1133 cycles
+       timer: 10 events, mean 1028 cycles, max 1096 cycles
+PASS empty_side
+       first event (includes start-up): 36848 cycles
+       market data: 15 events, mean 1033 cycles, max 1222 cycles
+       execution report: 6 events, mean 993 cycles, max 1027 cycles
+       timer: 20 events, mean 968 cycles, max 1096 cycles
+PASS gap
+       first event (includes start-up): 36848 cycles
+       market data: 11 events, mean 1011 cycles, max 1204 cycles
+       execution report: 4 events, mean 975 cycles, max 1027 cycles
+       timer: 20 events, mean 1000 cycles, max 1095 cycles
+PASS loss
+       first event (includes start-up): 36848 cycles
+       market data: 51 events, mean 1027 cycles, max 1229 cycles
+       execution report: 26 events, mean 1042 cycles, max 1150 cycles
+       timer: 40 events, mean 1005 cycles, max 1182 cycles
+PASS position
+       first event (includes start-up): 36848 cycles
+       market data: 50 events, mean 1079 cycles, max 1247 cycles
+       execution report: 36 events, mean 1039 cycles, max 1121 cycles
+       timer: 30 events, mean 1032 cycles, max 1096 cycles
+PASS quiet
+       first event (includes start-up): 36848 cycles
+       market data: 25 events, mean 1023 cycles, max 1204 cycles
+       execution report: 2 events, mean 1025 cycles, max 1027 cycles
+       timer: 20 events, mean 990 cycles, max 994 cycles
+PASS sweep
+       first event (includes start-up): 36848 cycles
+       market data: 25 events, mean 1063 cycles, max 1245 cycles
+       execution report: 13 events, mean 1029 cycles, max 1098 cycles
+       timer: 20 events, mean 1011 cycles, max 1096 cycles
+Timing: ECP5 LFE5U-85F, speed grade 6
+  The design does not fit the chip; place and route failed:
+    ERROR: Unable to place cell '_market_maker_top_i0.Datapath_i.fu_market_maker_top_500090_563124.Datapath_i.__float_mule11m52b_1023nih_164_i0.Datapath_i.out_reg_3_reg_3_TRELLIS_FF_Q_13_DI_CCU2C_S0_B0_CCU2C_S0_A0_MULT18X18D_P20', no BELs remaining to implement cell type 'MULT18X18D'
+  logic cells (LUTs)   72057 of 83640 (86%)
+  flip-flops           31870 of 83640 (38%)
+  block RAMs           122 of 208 (58%)
+  multipliers          313 of 156 (200%)

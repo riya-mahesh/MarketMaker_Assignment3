@@ -1,0 +1,8 @@
+Timing: ECP5 LFE5U-85F, speed grade 6
+
+  max clock frequency  26.76 MHz
+  min clock period     37.37 ns  (6.33 ns logic, 31.04 ns routing)
+  logic cells (LUTs)   39422 of 83640 (47%)
+  flip-flops           16336 of 83640 (19%)
+  block RAMs           100 of 208 (48%)
+  multipliers          35 of 156 (22%)

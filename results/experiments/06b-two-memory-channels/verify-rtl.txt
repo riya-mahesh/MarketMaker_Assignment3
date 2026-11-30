@@ -1,0 +1,4 @@
+Compiling design/ to Verilog with Bambu (about a minute)...
+error -> the number of channels cannot be specified for MEM_ACC_11
+error: Bambu failed (log: build/hls/bambu.log)
+make: *** [Makefile:252: build/hls/market_maker_top.v] Error 1

@@ -1,0 +1,38 @@
+Compiling design/ to Verilog with Bambu (about a minute)...
+Wrote build/hls/market_maker_top.v (log: build/hls/bambu.log)
+Building build/testbench_rtl (Verilating the generated Verilog; about 30 s)...
+PASS basic
+       first event (includes start-up): 31019 cycles
+       market data: 27 events, mean 242 cycles, max 579 cycles
+       execution report: 16 events, mean 231 cycles, max 400 cycles
+       timer: 10 events, mean 34 cycles, max 34 cycles
+PASS empty_side
+       first event (includes start-up): 31019 cycles
+       market data: 15 events, mean 221 cycles, max 585 cycles
+       execution report: 6 events, mean 146 cycles, max 190 cycles
+       timer: 20 events, mean 34 cycles, max 34 cycles
+PASS gap
+       first event (includes start-up): 31019 cycles
+       market data: 11 events, mean 184 cycles, max 538 cycles
+       execution report: 4 events, mean 127 cycles, max 190 cycles
+       timer: 20 events, mean 34 cycles, max 34 cycles
+PASS loss
+       first event (includes start-up): 31019 cycles
+       market data: 51 events, mean 188 cycles, max 560 cycles
+       execution report: 26 events, mean 221 cycles, max 395 cycles
+       timer: 40 events, mean 36 cycles, max 180 cycles
+PASS position
+       first event (includes start-up): 31019 cycles
+       market data: 50 events, mean 267 cycles, max 592 cycles
+       execution report: 36 events, mean 196 cycles, max 352 cycles
+       timer: 30 events, mean 34 cycles, max 34 cycles
+PASS quiet
+       first event (includes start-up): 31019 cycles
+       market data: 25 events, mean 184 cycles, max 538 cycles
+       execution report: 2 events, mean 188 cycles, max 190 cycles
+       timer: 20 events, mean 34 cycles, max 34 cycles
+PASS sweep
+       first event (includes start-up): 31019 cycles
+       market data: 25 events, mean 246 cycles, max 588 cycles
+       execution report: 13 events, mean 182 cycles, max 324 cycles
+       timer: 20 events, mean 34 cycles, max 34 cycles

@@ -1,0 +1,7 @@
+make verify-rtl on the Linux build server: all 7 scenarios passed. Excerpt of the terminal output (sweep scenario only; the log file was not kept).
+
+PASS sweep
+       first event (includes start-up): 27326 cycles
+       market data: 25 events, mean 280 cycles, max 579 cycles
+       execution report: 13 events, mean 217 cycles, max 344 cycles
+       timer: 20 events, mean 125 cycles, max 125 cycles
