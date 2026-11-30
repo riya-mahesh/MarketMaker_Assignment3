@@ -1,5 +1,52 @@
 # HLS Market Maker on an ECP5 FPGA (Assignment 3)
 
+## Running the final design (for grading)
+
+The top-level `design/` and `software/` folders are the **final design**
+(Version 09). The handout's `Makefile` is unchanged and uses its default
+options, so the standard commands build and check exactly this design.
+
+Requirements (from the assignment's design document): an **x86-64 Linux**
+machine for Bambu, `make`, `curl`, a C++20 compiler, about 6 GB of disk for
+`tools/`, and about 2 GB of memory for `make timing`.
+
+**Step 1: go to the project folder** (the folder this README is in).
+```sh
+cd MarketMaker_Assignment3
+```
+
+**Step 2: install the tools** (once; downloads Bambu and the OSS CAD Suite into `tools/`).
+```sh
+make tools
+```
+
+**Step 3: check the C++ design** (seconds).
+```sh
+make verify
+```
+Expected: `PASS` for all 7 scenarios (`basic`, `empty_side`, `gap`, `loss`,
+`position`, `quiet`, `sweep`).
+
+**Step 4: compile to Verilog and check it** (a few minutes).
+```sh
+make verify-rtl
+```
+Expected: `PASS` for all 7 scenarios, and cycle counts per kind of event. For
+`sweep`: market data mean 134 / max 304 cycles, execution report mean 102.
+
+**Step 5: synthesize, place and route for the ECP5** (about 10-30 minutes).
+```sh
+make timing
+```
+Expected: the design fits, using 36 of 156 multipliers, about 33% of the
+logic cells and 100 of 208 block RAMs, with a maximum clock of about 28 MHz.
+(27.97 MHz was measured for this design.) The clock varies by a few percent
+between machines: Version 05 gave 27.08 MHz on one machine and 28.87 MHz on
+another.
+
+Latency is cycles x clock period: 134 cycles x 35.75 ns = **4.79 µs** per
+market data message on average.
+
 A market maker written in C++, compiled to Verilog by the
 [Bambu](https://panda.dei.polimi.it/) high-level synthesis (HLS) tool, and
 built for a Lattice ECP5 (LFE5U-85F) FPGA.
@@ -15,30 +62,12 @@ parts:
 Every change must leave the orders exactly as they were, so `make verify`
 (the C++) and `make verify-rtl` (the generated Verilog) must both still pass.
 
-## How to run it
+## Running earlier versions and experiments
 
-The design at the top level of the repository (`design/` and `software/`) is
-the **final design: Version 09**. Running `make` here builds and checks
-exactly that version.
-
-```sh
-make tools        # once: download Bambu and the OSS CAD Suite into tools/ (~2 GB)
-make verify       # run the C++ design on all 7 scenarios and check its orders (seconds)
-make verify-rtl   # compile the design to Verilog with Bambu, simulate it, check its
-                  #   orders, and print the cycles per event (a few minutes)
-make timing       # synthesize, place and route the Verilog for the ECP5; prints the
-                  #   clock frequency and the chip resources used (~10-30 minutes)
-```
-
-Requirements, from the assignment's design document:
-- `make verify` needs only a C++20 compiler and runs anywhere.
-- Bambu, and therefore `make verify-rtl` and `make timing`, needs an
-  **x86-64 Linux** machine.
-
-To run an **earlier version** or an **experiment** instead, use
-`scripts/build-version.sh`. It copies the repository to a scratch folder,
-puts that version's `design/` and `software/` in place, and runs `make`
-there, so the final design is never touched:
+To run an **earlier version** or an **experiment** instead of the final
+design, use `scripts/build-version.sh`. It copies the repository to a scratch
+folder, puts that version's `design/` and `software/` in place, and runs
+`make` there, so the final design is never touched:
 
 ```sh
 sh scripts/build-version.sh versions/05-microprice-without-divider verify verify-rtl
