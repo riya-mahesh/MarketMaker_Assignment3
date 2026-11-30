@@ -1,6 +1,6 @@
-# 02-32-bit-arithmetic: Use 32-bit arithmetic where values fit
+# Version 02 (02-32-bit-arithmetic): Use 32-bit arithmetic where values fit
 
-Built on: `01-cold-path-in-software`. Results: `results/02-32-bit-arithmetic/`.
+Built on: Version 01 (`01-cold-path-in-software`). Results: `results/02-32-bit-arithmetic/`.
 
 ## Why
 An ECP5 multiplier is 18 x 18 bits, so a 64 x 64 multiply needs about 16 of them and a 32 x 32 one about 4. Division by a constant (such as the tick size) compiles to a multiply too. Where a value provably fits in 32 bits, the arithmetic is now 32-bit.
@@ -12,3 +12,6 @@ An ECP5 multiplier is 18 x 18 bits, so a 64 x 64 multiply needs about 16 of them
 
 ## Effect
 **212 → 154 of 156 multipliers.** It places, but the router cannot finish: at 98% of the multipliers, the wiring around them is too congested (see `results/routing-stall.md`).
+
+## How to run it
+    sh scripts/build-version.sh versions/02-32-bit-arithmetic verify verify-rtl

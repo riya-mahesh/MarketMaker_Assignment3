@@ -10,11 +10,42 @@ takes about 1,000 clock cycles per market data message. The task has two
 parts:
 
 1. make the design **fit** on the chip;
-2. reduce its **message-processing latency**, which is the cycles per message
-   times the clock period.
+2. reduce its **message-processing latency**.
 
 Every change must leave the orders exactly as they were, so `make verify`
 (the C++) and `make verify-rtl` (the generated Verilog) must both still pass.
+
+## How to run it
+
+The design at the top level of the repository (`design/` and `software/`) is
+the **final design: Version 09**. Running `make` here builds and checks
+exactly that version.
+
+```sh
+make tools        # once: download Bambu and the OSS CAD Suite into tools/ (~2 GB)
+make verify       # run the C++ design on all 7 scenarios and check its orders (seconds)
+make verify-rtl   # compile the design to Verilog with Bambu, simulate it, check its
+                  #   orders, and print the cycles per event (a few minutes)
+make timing       # synthesize, place and route the Verilog for the ECP5; prints the
+                  #   clock frequency and the chip resources used (~10-30 minutes)
+```
+
+Requirements, from the assignment's design document:
+- `make verify` needs only a C++20 compiler and runs anywhere.
+- Bambu, and therefore `make verify-rtl` and `make timing`, needs an
+  **x86-64 Linux** machine.
+
+To run an **earlier version** or an **experiment** instead, use
+`scripts/build-version.sh`. It copies the repository to a scratch folder,
+puts that version's `design/` and `software/` in place, and runs `make`
+there, so the final design is never touched:
+
+```sh
+sh scripts/build-version.sh versions/05-microprice-without-divider verify verify-rtl
+sh scripts/build-version.sh versions/experiments/E1-copy-only-message-bytes verify-rtl
+```
+
+Every version's and experiment's README ends with the exact command to run it.
 
 ## What "latency" means here
 
@@ -43,7 +74,7 @@ each kind it reports:
 
 ## Results at a glance
 
-| | Starting design (`versions/00`) | Final design (`versions/09`, top-level `design/`) |
+| | Starting design (Version 00) | Final design (Version 09) |
 |---|---|---|
 | Fits on the chip? | **No**: needs 313 of 156 multipliers | **Yes**: 36 of 156 multipliers |
 | Logic cells (LUTs) | 72,057 (86%) | 27,908 (33%) |
@@ -59,128 +90,125 @@ explained [below](#how-the-numbers-were-measured).)
 
 ```
 .
-├── design/            The final hardware design (C++ that Bambu compiles). Same as versions/09.
-├── software/          The final software cold path (C++ that runs on the CPU).
-├── versions/          Every step of the optimization, in order, as design/ + software/ snapshots.
-│   ├── 00-baseline/ … 09-wide-order-writes/    each has a README.md: why, what changed, effect
-│   └── experiments/   An alternative that was tried and not adopted.
-├── results/           Measurement logs for each version (verify-rtl cycles, timing reports).
-│   └── routing-stall.md   Why versions 02-04 "place" but can't be routed.
-├── scripts/
-│   └── build-version.sh   Builds any saved version without touching the final design.
-├── Makefile           Build, check and measure (from the handout, unchanged).
-├── sim/, testbench/, timing/   Simulator, testbench and timing report (handout, unchanged).
-└── docs/              The assignment, the design document and the write-up template.
+├── design/        Final hardware design (C++ that Bambu compiles) = Version 09
+├── software/      Final software cold path (C++ that runs on the CPU) = Version 09
+├── versions/      Every step of the work, as design/ + software/ snapshots
+│   ├── 00-baseline/ … 09-wide-order-writes/   Versions 00-09, in order; each has a README.md
+│   └── experiments/
+│       └── E1-… … E5-…                        Experiments E1-E5, not adopted; each has a README.md
+├── results/       Measurements, one folder per version and experiment (same names as versions/)
+│   └── routing-stall.md                       Why Versions 02-04 place but can't be routed
+├── scripts/build-version.sh                   Builds any version or experiment
+├── Makefile       Build, check and measure (handout, unchanged)
+├── sim/  testbench/  timing/                  Simulator, testbench, timing report (handout, unchanged)
+└── docs/          The assignment, the design document and the write-up template
 ```
 
 Only `design/` (apart from `design/top.h`) and `software/` differ from the
 handout, as the assignment requires. `versions/`, `results/`, `scripts/` and
 this README are added documentation.
 
-## The versions, in order
+## Naming
 
-Each version builds on the previous one. Its folder has a `README.md` that
-explains the change. To see the exact code change, compare it with the
-previous folder, for example
+- **Version 00-09** (`versions/00-…` to `versions/09-…`) are the steps that
+  were kept. Each one builds on the one before it: Version N = Version N-1
+  plus one change. Version 00 is the handout, and Version 09 is the final
+  design.
+- **Experiment E1-E5** (`versions/experiments/E1-…` to `E5-…`) were tried
+  and not adopted. Each one says which version it was built on.
+- `results/` uses the same folder names, for example
+  `results/06-decode-from-message/` and
+  `results/experiments/E3-clock-period-5ns/`.
+
+## Versions 00-09
+
+To see the exact code a version changed, compare its folder with the previous
+one, for example
 `diff -ru versions/04-write-only-sent-orders versions/05-microprice-without-divider`.
 
-**Part 1: making it fit (00 → 05).** The multipliers were the problem.
+**Part 1: making it fit (Versions 00 → 05).** The multipliers were the
+problem.
 
-| # | Version | Change | Multipliers (of 156) | Logic cells | Block RAM | Fits? |
-|---|---|---|---|---|---|---|
-| 00 | [baseline](versions/00-baseline) | The handout, unchanged | 313 | 72,057 (86%) | 122 | No: placement fails |
-| 01 | [cold-path-in-software](versions/01-cold-path-in-software) | Volatility, credit and loss limit move to `software/`; no more soft-float hardware | 212 | 49,509 (59%) | 108 | No: placement fails |
-| 02 | [32-bit-arithmetic](versions/02-32-bit-arithmetic) | 32-bit math where values fit (tick index, rounding, fill notional) | 154 | 44,292 (52%) | 108 | No: places, but [routing stalls](results/routing-stall.md) |
-| 03 | [remove-quote-history](versions/03-remove-quote-history) | Remove the quote history and reconciliation, which never changed an order | 154 | 43,135 (51%) | 100 | No: routing stalls |
-| 04 | [write-only-sent-orders](versions/04-write-only-sent-orders) | Write out only the orders sent, and only their bytes | 154 | 39,467 (47%) | 100 | No: routing stalls |
-| 05 | [microprice-without-divider](versions/05-microprice-without-divider) | Microprice with one 32 x 64 multiply and a 21-step shift-subtract divide | **35** | 33,923 (40%) | 100 | **Yes** |
+| Version | Change | Multipliers (of 156) | Logic cells | Block RAM | Fits? |
+|---|---|---|---|---|---|
+| [00-baseline](versions/00-baseline) | The handout, unchanged | 313 | 72,057 (86%) | 122 | No: placement fails |
+| [01-cold-path-in-software](versions/01-cold-path-in-software) | Volatility, credit and loss limit move to `software/`; no more soft-float hardware | 212 | 49,509 (59%) | 108 | No: placement fails |
+| [02-32-bit-arithmetic](versions/02-32-bit-arithmetic) | 32-bit math where values fit (tick index, rounding, fill notional) | 154 | 44,292 (52%) | 108 | No: places, but [routing stalls](results/routing-stall.md) |
+| [03-remove-quote-history](versions/03-remove-quote-history) | Remove the quote history and reconciliation, which never changed an order | 154 | 43,135 (51%) | 100 | No: routing stalls |
+| [04-write-only-sent-orders](versions/04-write-only-sent-orders) | Write out only the orders sent, and only their bytes | 154 | 39,467 (47%) | 100 | No: routing stalls |
+| [05-microprice-without-divider](versions/05-microprice-without-divider) | Microprice with one 32 x 64 multiply and a 21-step shift-subtract divide | **35** | 33,923 (40%) | 100 | **Yes** |
 
-**Part 2: cutting latency (04 → 09).** The main cost was moving bytes over
-the memory bus, one byte per access.
+**Part 2: cutting latency (Versions 04 → 09).** The main cost was moving
+bytes over the memory bus, one byte per access.
 
 Columns: cycles to process one **market data message** (average / slowest),
 cycles to process one **execution report** (average), the clock speed from
 place and route, and the resulting **time per market data message**
 (average / slowest).
 
-| # | Version | Change | Market data: cycles (avg / slowest) | Execution report: cycles (avg) | Clock | **Market data: time (avg / slowest)** |
-|---|---|---|---|---|---|---|
-| 03 | (for comparison) | | 1,024 / 1,173 | 991 | doesn't route | – |
-| 04 | [write-only-sent-orders](versions/04-write-only-sent-orders) | Write only the sent orders' bytes (was 256 writes per event) | 282 / 580 | 219 | doesn't route | – |
-| 05 | [microprice-without-divider](versions/05-microprice-without-divider) | (fit fix, see above) | 280 / 579 | 217 | 27.08 MHz | 10.34 / 21.38 µs |
-| 06 | [decode-from-message](versions/06-decode-from-message) | Decoders read fields straight from the message; no 64-byte copy | 186 / 484 | 124 | 26.76 MHz | 6.95 / 18.09 µs |
-| 07 | [encode-orders-in-place](versions/07-encode-orders-in-place) | Orders encoded straight into their slot; no zero-fill or copy | 172 / 414 | 121 | 25.15 MHz | 6.84 / 16.46 µs |
-| 08 | [wide-message-reads](versions/08-wide-message-reads) | Read the message 8 bytes per bus access (7 reads instead of ~40) | 152 / 400 | 105 | 27.60 MHz | 5.51 / 14.49 µs |
-| 09 | [wide-order-writes](versions/09-wide-order-writes) | Write orders 8 bytes per bus access (4 writes instead of 25) | **134 / 304** | **102** | 27.97 MHz | **4.79 / 10.87 µs** |
+| Version | Change | Market data: cycles (avg / slowest) | Execution report: cycles (avg) | Clock | **Market data: time (avg / slowest)** |
+|---|---|---|---|---|---|
+| [03-remove-quote-history](versions/03-remove-quote-history) | (for comparison) | 1,024 / 1,173 | 991 | doesn't route | – |
+| [04-write-only-sent-orders](versions/04-write-only-sent-orders) | Write only the sent orders' bytes (was 256 writes per event) | 282 / 580 | 219 | doesn't route | – |
+| [05-microprice-without-divider](versions/05-microprice-without-divider) | (the fit fix, see Part 1) | 280 / 579 | 217 | 27.08 MHz | 10.34 / 21.38 µs |
+| [06-decode-from-message](versions/06-decode-from-message) | Decoders read fields straight from the message; no 64-byte copy | 186 / 484 | 124 | 26.76 MHz | 6.95 / 18.09 µs |
+| [07-encode-orders-in-place](versions/07-encode-orders-in-place) | Orders encoded straight into their slot; no zero-fill or copy | 172 / 414 | 121 | 25.15 MHz | 6.84 / 16.46 µs |
+| [08-wide-message-reads](versions/08-wide-message-reads) | Read the message 8 bytes per bus access (7 reads instead of ~40) | 152 / 400 | 105 | 27.60 MHz | 5.51 / 14.49 µs |
+| [09-wide-order-writes](versions/09-wide-order-writes) | Write orders 8 bytes per bus access (4 writes instead of 25) | **134 / 304** | **102** | 27.97 MHz | **4.79 / 10.87 µs** |
 
-Latency = cycles x clock period. For example, 09: 134 cycles x 35.75 ns =
-4.79 µs.
+Latency = cycles x clock period. For example, Version 09: 134 cycles x
+35.75 ns = 4.79 µs.
 
-## Experiments that were not adopted
+## Experiments E1-E5 (not adopted)
 
-"Result" gives the market data cycles (average / slowest), the clock, and
-the average time per market data message.
+The "Result" column gives the market data cycles (average / slowest), the
+clock, and the average time per market data message.
 
-| Experiment | What was tried | Result | Why not adopted |
-|---|---|---|---|
-| [06a](versions/experiments/06a-copy-only-message-bytes) | Copy only `size` message bytes, instead of 64 | 251 / 548 cycles, 28.64 MHz, **8.76 µs** | Version 06 (no copy at all) is faster: 6.95 µs |
-| 06b | `BAMBU_FLAGS=--channels-number=2` (two memory accesses at once) | Bambu refuses: "the number of channels cannot be specified for MEM_ACC_11" | `--channels-type=MEM_ACC_11` is required by the assignment |
-| 06c | `HLS_CLOCK_PERIOD=5` (default 10), on version 06 | 246 / 588 cycles, 26.70 MHz, **9.21 µs** | 32% more cycles, and the clock didn't get faster |
-| 06c | `HLS_CLOCK_PERIOD=20`, on version 06 | 178 / 471 cycles, 23.74 MHz, **7.50 µs** | 4% fewer cycles, but a 13% slower clock |
-| 06c | `HLS_CLOCK_PERIOD=30`, on version 06 | 177 / 470 cycles, 21.70 MHz, **8.16 µs** | 5% fewer cycles, but a 23% slower clock |
+| Experiment | Built on | What was tried | Result | Why not adopted |
+|---|---|---|---|---|
+| [E1-copy-only-message-bytes](versions/experiments/E1-copy-only-message-bytes) | Version 05 | Copy only `size` message bytes, instead of 64 (code change) | 251 / 548 cycles, 28.64 MHz, **8.76 µs** | Version 06 (no copy at all) is faster: 6.95 µs |
+| [E2-two-memory-channels](versions/experiments/E2-two-memory-channels) | Version 06 | `BAMBU_FLAGS=--channels-number=2`: two memory accesses at once | Bambu refuses: "the number of channels cannot be specified for MEM_ACC_11" | The assignment requires `--channels-type=MEM_ACC_11` |
+| [E3-clock-period-5ns](versions/experiments/E3-clock-period-5ns) | Version 06 | `HLS_CLOCK_PERIOD=5` (default 10) | 246 / 588 cycles, 26.70 MHz, **9.21 µs** | 32% more cycles, and the clock didn't get faster |
+| [E4-clock-period-20ns](versions/experiments/E4-clock-period-20ns) | Version 06 | `HLS_CLOCK_PERIOD=20` | 178 / 471 cycles, 23.74 MHz, **7.50 µs** | 4% fewer cycles, but a 13% slower clock |
+| [E5-clock-period-30ns](versions/experiments/E5-clock-period-30ns) | Version 06 | `HLS_CLOCK_PERIOD=30` | 177 / 470 cycles, 21.70 MHz, **8.16 µs** | 5% fewer cycles, but a 23% slower clock |
 
-Why the clock-period changes lost: in this design, about 80% of the critical
-path is wire delay through the memory-bus multiplexers.
-- A **shorter** HLS period adds pipeline registers. Those don't shorten those
-  wires, so the result is just more cycles.
-- A **longer** period lets Bambu chain more logic into each cycle. The logic
-  part of the critical path then grows from ~6 ns to ~13-20 ns, which slows
-  the clock more than the cycles saved.
+E2-E5 change only a Bambu option, not the code, so their folders hold just a
+README with the command to run them on Version 06.
 
-The final design therefore uses Bambu's default options.
+Why the clock-period experiments (E3-E5) lost: in this design, about 80% of
+the critical path is wire delay through the memory-bus multiplexers.
+- A **shorter** HLS period (E3) adds pipeline registers. Those don't shorten
+  those wires, so the result is just more cycles.
+- A **longer** period (E4, E5) lets Bambu chain more logic into each cycle.
+  The logic part of the critical path then grows from ~6 ns to ~13-20 ns,
+  which slows the clock more than the cycles saved.
+
+So the final design (Version 09) uses Bambu's default options, and a plain
+`make` builds it correctly.
 
 ## How the numbers were measured
 
 - **Cycles:** from `make verify-rtl`, which simulates the generated Verilog
-  and reports the average (mean) and slowest (worst-case) cycles for each kind of event, per scenario.
-  The tables use the `sweep` scenario, the one scenario with numbers for
-  every version. The full logs, with all 7 scenarios, are in
-  `results/<version>/verify-rtl.txt`. Every version passed all 7 scenarios
-  in both `make verify` and `make verify-rtl`.
+  and reports the average and slowest cycles for each kind of event, per
+  scenario.
+  - The tables use the `sweep` scenario, the one scenario with numbers for
+    every version.
+  - The full logs, with all 7 scenarios, are in
+    `results/<version>/verify-rtl.txt`.
+  - Every version passed all 7 scenarios in both `make verify` and
+    `make verify-rtl`.
 - **Clock and resources:** from the `make timing` flow: Yosys synthesis, then
   nextpnr place and route for the LFE5U-85F, speed grade 6, CABGA381, with
   the same tool versions and flags as the Makefile.
   - Results are in `results/<version>/timing-report.txt`.
-  - For versions 02-04, routing never finished. Their resource counts are
+  - For Versions 02-04, routing never finished. Their resource counts are
     from placement (`placement-utilisation.txt`), and
     [results/routing-stall.md](results/routing-stall.md) shows the routing
     progress.
-  - For 00 and 01, placement itself fails, because there aren't enough
-    multipliers.
+  - For Versions 00 and 01, placement itself fails, because there aren't
+    enough multipliers.
 - **Noise:** place and route varies slightly from run to run and from machine
   to machine. Version 05 gave 27.08 MHz on one machine and 28.87 MHz on
   another, so clock differences under about 6% aren't meaningful.
 - **Latency:** cycles x minimum clock period, as the design document defines
-  it. The hot path is market data and execution reports.
-
-## Building
-
-The tools need an x86-64 Linux machine for Bambu, as in the design document.
-`make tools` downloads them once.
-
-```sh
-make tools        # download Bambu and the OSS CAD Suite into tools/ (once)
-make verify       # run the C++ design on every scenario (seconds)
-make verify-rtl   # compile to Verilog with Bambu and simulate it (minutes)
-make timing       # synthesize, place and route for the ECP5 (~10-30 minutes)
-```
-
-To build one of the saved versions instead of the final design:
-
-```sh
-sh scripts/build-version.sh versions/05-microprice-without-divider verify verify-rtl
-sh scripts/build-version.sh versions/06-decode-from-message verify-rtl HLS_CLOCK_PERIOD=20
-```
-
-The script copies the repository to a scratch folder, puts that version's
-`design/` and `software/` in place, and runs `make` there.
+  it.

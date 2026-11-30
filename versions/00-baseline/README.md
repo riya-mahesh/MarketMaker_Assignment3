@@ -1,4 +1,4 @@
-# 00-baseline: The starting point (the handout, unchanged)
+# Version 00 (00-baseline): The starting point (the handout, unchanged)
 
 Built on: none (this is the handout). Results: `results/00-baseline/`.
 
@@ -12,3 +12,6 @@ Assignment 1's market maker, ported to C++14 only as far as Bambu needs. Nothing
 
 ## Effect
 Does not fit: needs **313 of 156 multipliers**, 86% of the logic cells, 58% of the block RAM. A market data message takes about 1,060 cycles on average to process.
+
+## How to run it
+    sh scripts/build-version.sh versions/00-baseline verify verify-rtl

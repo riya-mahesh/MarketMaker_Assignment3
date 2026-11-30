@@ -1,6 +1,6 @@
-# 01-cold-path-in-software: Move the cold path to software
+# Version 01 (01-cold-path-in-software): Move the cold path to software
 
-Built on: `00-baseline`. Results: `results/01-cold-path-in-software/`.
+Built on: Version 00 (`00-baseline`). Results: `results/01-cold-path-in-software/`.
 
 ## Why
 The volatility estimate, the credit and the loss-limit check now run on the CPU, in `software/cold_path.cpp`, as the assignment allows. On each timer tick the hardware receives `credit` and `halt` and just stores them.
@@ -12,3 +12,6 @@ The volatility estimate, the credit and the loss-limit check now run on the CPU,
 
 ## Effect
 Removes all soft-float hardware (`double` multiply, `log`, `sqrt`): **313 → 212 multipliers**, logic 86% → 59%. Still does not fit.
+
+## How to run it
+    sh scripts/build-version.sh versions/01-cold-path-in-software verify verify-rtl

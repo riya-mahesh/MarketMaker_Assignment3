@@ -1,4 +1,4 @@
-# Why versions 02, 03 and 04 don't count as fitting
+# Why Versions 02, 03 and 04 don't count as fitting
 
 Versions 02, 03 and 04 use 154 of the ECP5's 156 multipliers. nextpnr places
 them, but its router can't finish. With 98% of the multipliers in use, many
@@ -24,11 +24,11 @@ nextpnr flags as `make timing`, and stopped after about 80 minutes of routing.
   1-10 s at the start.
 - At that pace each would take 14-30 hours or more to finish, if it finished
   at all.
-- By contrast, version 05 (35 of 156 multipliers) routes all of its
+- By contrast, Version 05 (35 of 156 multipliers) routes all of its
   134,745 connections in a few minutes, at well under a second per 1,000
   iterations.
 
-The routing on the build server had stalled the same way for version 02,
+The routing on the build server had stalled the same way for Version 02,
 which is how this was first noticed.
 
 The placement-time resource counts are in

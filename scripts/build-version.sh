@@ -19,7 +19,7 @@ version=${1:?usage: sh scripts/build-version.sh <version folder> [make targets]}
 shift
 version=${version%/}
 if [ ! -d "$repo/$version/design" ] || [ ! -d "$repo/$version/software" ]; then
-    echo "error: $version has no design/ and software/ (try: ls versions)" >&2
+    echo "error: $version has no design/ and software/ of its own. (For the experiments that only change a Bambu option, see that folder's README.md.)" >&2
     exit 1
 fi
 
